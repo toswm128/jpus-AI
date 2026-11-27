@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+sentence-transformers
+usearch
+numpy
+rank-bm25
+kiwipiepy
+ollama
