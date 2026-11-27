@@ -1,8 +1,8 @@
-fastapi
-uvicorn[standard]
-sentence-transformers
-usearch
-numpy
-rank-bm25
-kiwipiepy
-ollama
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sentence-transformers>=3.0
+usearch>=2.0
+numpy>=1.26
+rank-bm25>=0.2.2
+kiwipiepy>=0.20
+ollama>=0.4

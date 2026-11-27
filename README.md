@@ -1,39 +1,33 @@
-# JPUS AI Search (prototype)
+## 프로젝트 구조
 
-20개의 예시 게시글을 대상으로 E5+USearch (의미 검색), Kiwi+BM25 (키워드 검색), RRF (순위 통합), BGE CrossEncoder (재정렬), Ollama (검색어 재작성)를 FastAPI로 제공합니다.
-
-## Prerequisites
-
-- Python 3.10+
-- Ollama 실행 중이며 `qwen3.5:4b` 다운로드 완료
-
-## Install
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-ollama pull qwen3.5:4b
+```text
+jpus-ai-refactored/
+├── app/
+│   ├── main.py                   # FastAPI 초기화·DI·라우터 등록
+│   ├── dependencies.py           # 라우터에서 서비스 가져오기
+│   ├── core/
+│   │   ├── config.py             # 환경 설정
+│   │   └── errors.py             # 도메인 예외
+│   ├── api/
+│   │   ├── index.py              # GET/POST/PUT/DELETE /index
+│   │   └── search.py             # POST /search
+│   ├── schemas/
+│   │   ├── index.py              # 게시글 요청·응답 모델
+│   │   └── search.py             # 검색 요청·응답 모델
+│   ├── services/
+│   │   ├── indexing_service.py   # CRUD, SQLite 저장, 검색 상태 교체
+│   │   ├── search_service.py     # ANN+BM25 → RRF → Reranker
+│   │   ├── embedding.py          # E5 문서/쿼리 임베딩
+│   │   ├── query_rewriter.py     # Ollama 재작성 + 원본 fallback
+│   │   └── reranker.py           # CrossEncoder 최종 순위
+│   ├── search/
+│   │   ├── tokenizer.py          # Kiwi 형태소 분석
+│   │   ├── bm25.py               # BM25 키워드 검색
+│   │   ├── vector_index.py       # USearch ANN
+│   │   └── rrf.py                # RRF 결합 함수
+│   └── repositories/
+│       └── document.py           # SQLite 데이터 접근
+├── tests/test_core.py            # 모델 다운로드 없는 기본 테스트
+├── requirements.txt
+└── .gitignore
 ```
-
-## Run
-
-```powershell
-python -m uvicorn main:app --reload --port 8000
-```
-
-브라우저: http://localhost:8000/docs
-
-요청 예시:
-
-```json
-{"query":"자바 NPE 왜 뜨냐","top_k":5,"candidate_k":10}
-```
-
-Ollama 연결에 실패하면 검색어 재작성을 생략하고 원본 검색어로 검색합니다. 처음 실행하면 SentenceTransformer와 CrossEncoder 모델을 다운로드하므로 다소 오래 걸릴 수 있습니다.
-
-## Scope
-
-- 학습용 프로토타입: 문서 20개 하드코딩
-- 게시글 생성·수정·삭제, 검색 인덱스 파일 저장, DB 연동 미구현
-- Reranker `score`는 확률이 아닌 순위 비교용 점수
